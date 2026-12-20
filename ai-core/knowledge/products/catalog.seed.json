@@ -114,7 +114,6 @@
       "sales_questions": ["Кому вы продаёте: компаниям или физическим лицам?", "Какой регион, отрасль и тип компаний для вас целевые?", "Какие критерии делают компанию потенциальным клиентом?"],
       "objections": [],
       "related_products": ["skb-kontur.focus"],
-      "commercial": {"price_from": null, "currency": "RUB", "billing_period": null, "tariffs": [], "promotion": null, "referral_url": null, "terms_verified_at": null, "commercial_status": "needs_review"},
       "sources": [{"source_id": "kb-page-client-search", "source_type": "partner_page", "url_or_path": "pages/partners/kontur/client-search/index.html", "checked_at": "2026-12-20", "note": "Страница KONTURBIZ; рыночные цифры и условия не подтверждены поставщиком."}],
       "knowledge_status": "draft",
       "confidence": 0.6,
