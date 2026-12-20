@@ -6,7 +6,7 @@
 2. Один и тот же ChatRequest через WebChatAdapter и BotAdapter использует одну бизнес-логику.
 3. Отключение/замена web UI не ломает Core.
 4. Замена LLM provider не требует изменений Knowledge/Conversation/Router.
-5. Перенос каталога ai-core на другой совместимый PHP-хостинг описан и проверен.
+5. Перенос/повторное подключение ai-core в другой Node.js-сервис, CLI-парсер или bot adapter описан и проверен.
 
 ## B. База знаний и retrieval
 
