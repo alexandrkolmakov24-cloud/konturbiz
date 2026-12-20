@@ -49,7 +49,7 @@ ai-core/
     schemas/
   tests/
   config/
-    config.example.php
+    /.env.example
 ```
 
 Структура предварительная: разработчик обязан сверить её с фактическим стеком и окружением KONTURBIZ до реализации.
