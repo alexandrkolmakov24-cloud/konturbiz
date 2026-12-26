@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "registry_status": "draft",
+  "generated_at": "2026-12-26",
+  "notice": "Реестр поставщиков тестового контура. Роли и способы передачи заявок требуют подтверждения по действующим договорам; статусы не активировать без сверки.",
+  "suppliers": [
+    {
+      "supplier_id": "konturbiz",
+      "name": "KONTURBIZ",
+      "supplier_type": "internal",
+      "products": [
+        "konturbiz.website-development",
+        "konturbiz.branding",
+        "konturbiz.crm",
+        "konturbiz.integration",
+        "konturbiz.digital-audit",
+        "konturbiz.business-plan",
+        "konturbiz.ai-agent-service",
+        "konturbiz.graphic-design",
+        "konturbiz.telegram-bots",
+        "konturbiz.konturscan"
+      ],
+      "konturbiz_role": "Исполнитель собственных услуг: консультирует, проектирует, внедряет, сопровождает.",
+      "allowed_lead_transfer": "Внутренняя обработка: заявка фиксируется и обрабатывается KONTURBIZ. Внешняя передача не требуется.",
+      "url": "https://konturbiz.ru/",
+      "restrictions": [
+        "Не обещать результаты, не закреплённые в предложении/договоре.",
+        "Точные коммерческие условия — только после сверки с актуальным предложением."
+      ],
+      "confirmation_source": "knowledge/brand/konturbiz.md (draft); собственные страницы услуг",
+      "checked_at": "2026-12-26",
+      "status": "draft"
+    },
+    {
+      "supplier_id": "skb-kontur",
+      "name": "СКБ Контур",
+      "supplier_type": "partner_vendor",
+      "products": [
+        "skb-kontur.elba",
+        "skb-kontur.diadoc",
+        "skb-kontur.focus",
+        "skb-kontur.bank",
+        "skb-kontur.client-search",
+        "skb-kontur.edo-selfemployed",
+        "skb-kontur.hotel",
+        "skb-kontur.logistics",
+        "skb-kontur.power-of-attorney",
+        "skb-kontur.procurement"
+      ],
+      "konturbiz_role": "Консультация по назначению и применимости, помощь в подборе, направление заявки на подключение в рамках партнёрских условий.",
+      "allowed_lead_transfer": "Передача данных партнёру — только с явного согласия клиента (цель C3). Способ передачи уточняется по действующему партнёрскому договору; в тестовой версии автоматическая передача отключена.",
+      "url": "https://kontur.ru/",
+      "restrictions": [
+        "Не заявлять внедрение, техническую поддержку или обслуживание продуктов СКБ Контур от имени KONTURBIZ.",
+        "Тарифы и условия поставщика выдавать только при подтверждённых статусах.",
+        "Внедрение, лицензии и поддержка — ответственность поставщика."
+      ],
+      "confirmation_source": "pages/partners/kontur/* (draft); партнёрские условия требуют сверки с действующим договором",
+      "checked_at": "2026-12-26",
+      "status": "draft"
+    }
+  ]
+}
