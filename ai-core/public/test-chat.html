@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>KONTURBIZ AI — тестовая версия</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #101828;
+    --muted: #5b6478;
+    --line: #e3e8f2;
+    --accent: #1f5eff;
+    --accent-dark: #123fbb;
+    --skb: #7a45d9;
+    --own: #0e9f6e;
+    --danger: #d92d20;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--ink);
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+  .test-banner {
+    background: repeating-linear-gradient(45deg, #fff4d6, #fff4d6 12px, #ffe9b3 12px, #ffe9b3 24px);
+    color: #7a4b00; text-align: center; font-size: 12.5px; font-weight: 600;
+    padding: 6px 12px; border-bottom: 1px solid #f0d48a;
+  }
+  header { background: var(--card); border-bottom: 1px solid var(--line); }
+  .header-inner {
+    max-width: 880px; margin: 0 auto; padding: 18px 20px 0;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .brand-row { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .brand-row h1 { font-size: 20px; letter-spacing: -0.02em; }
+  .brand-row h1 b { color: var(--accent); }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+    background: #ecfdf3; color: #067647; border: 1px solid #abefc6;
+  }
+  .tabs { display: flex; gap: 4px; }
+  .tab {
+    border: none; background: transparent; cursor: pointer;
+    padding: 10px 18px; font-size: 14px; font-weight: 600; color: var(--muted);
+    border-bottom: 2.5px solid transparent; transition: .15s;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  main { flex: 1; width: 100%; max-width: 880px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; }
+  .chat { display: flex; flex-direction: column; gap: 14px; flex: 1; }
+  .messages { display: flex; flex-direction: column; gap: 12px; }
+  .msg { max-width: 86%; padding: 12px 16px; border-radius: var(--radius); font-size: 14.5px; line-height: 1.55; white-space: pre-wrap; word-wrap: break-word; }
+  .msg.user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.bot { align-self: flex-start; background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .msg .meta { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: #fafbfe; }
+  .chip.draft { color: #b54708; border-color: #fdd8a7; background: #fffaeb; }
+  .chip.needs { color: #b54708; border-color: #fdd8a7; background: #fffaeb; }
+  .recs { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .rec {
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+    background: #fafbfe; font-size: 13px;
+  }
+  .rec .rec-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+  .rec .name { font-weight: 700; }
+  .tag { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .tag.own { background: #e6f7f0; color: var(--own); }
+  .tag.skb { background: #f3ecfd; color: var(--skb); }
+  .rec .why { color: var(--muted); font-size: 12.5px; margin-bottom: 6px; }
+  .rec .src { font-size: 11.5px; color: var(--muted); }
+  .leadform {
+    border: 1.5px dashed var(--accent); border-radius: var(--radius); padding: 16px;
+    background: #f5f8ff; margin-top: 10px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .leadform h4 { font-size: 14px; }
+  .leadform input, .leadform textarea {
+    width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px;
+    font-size: 14px; font-family: inherit; background: #fff;
+  }
+  .leadform .note { font-size: 11.5px; color: var(--muted); }
+  .composer { display: flex; gap: 10px; margin-top: 6px; }
+  .composer input {
+    flex: 1; border: 1px solid var(--line); border-radius: 999px; padding: 12px 18px;
+    font-size: 14.5px; font-family: inherit; background: var(--card); outline: none;
+  }
+  .composer input:focus { border-color: var(--accent); }
+  .composer button {
+    border: none; background: var(--accent); color: #fff; font-weight: 700;
+    border-radius: 999px; padding: 12px 24px; font-size: 14.5px; cursor: pointer; transition: .15s;
+  }
+  .composer button:hover { background: var(--accent-dark); }
+  .composer button:disabled { background: #b9c4dd; cursor: not-allowed; }
+  .status { font-size: 12.5px; color: var(--muted); min-height: 18px; }
+  .status.error { color: var(--danger); font-weight: 600; }
+  .smart-placeholder { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .smart-placeholder h3 { margin-bottom: 10px; color: var(--ink); }
+  .consent { font-size: 12.5px; color: var(--muted); margin-top: 4px; display: flex; gap: 8px; align-items: flex-start; }
+  .consent input { margin-top: 2px; }
+  footer { border-top: 1px solid var(--line); background: var(--card); }
+  .footer-inner { max-width: 880px; margin: 0 auto; padding: 14px 20px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 640px) {
+    .msg { max-width: 94%; }
+    .composer button { padding: 12px 16px; }
+    .header-inner { padding: 14px 16px 0; }
+    main { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="test-banner">ТЕСТОВАЯ ВЕРСИЯ — экспериментальный контур KONTURBIZ AI. Не является публичным сервисом; данные демонстрационные.</div>
+<header>
+  <div class="header-inner">
+    <div class="brand-row">
+      <h1><b>KONTURBIZ</b> AI</h1>
+      <span class="badge">Этап 1–4 · WebChat</span>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" id="tab-chat" onclick="switchTab('chat')">AI-консультант</button>
+      <button class="tab" id="tab-smart" onclick="switchTab('smart')">Smart Match</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="pane-chat" class="chat">
+    <div class="messages" id="messages"></div>
+    <div class="status" id="status"></div>
+    <div class="composer">
+      <input id="input" type="text" maxlength="4000" placeholder="Опишите задачу или задайте вопрос…" autocomplete="off">
+      <button id="send" onclick="send()">Отправить</button>
+    </div>
+    <label class="consent"><input type="checkbox" id="consent-callback">
+      <span>Согласен на обратную связь по моему запросу (цель C4). Без этой отметки форма связи не появится.</span></label>
+  </section>
+
+  <section id="pane-smart" class="smart-placeholder" style="display:none">
+    <h3>Smart Match — анализ компании по ИНН</h3>
+    <p>Подключается на Этапе 5 разработки тестовой версии.<br>
+    Валидация ИНН, профиль компании, факты/наблюдения/гипотезы и объяснимый подбор решений.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <span>Тестовая сборка ветки <code>ai-test</code> · не для публичного использования</span>
+    <span>Индексация отключена (noindex, nofollow)</span>
+  </div>
+</footer>
+
+<script>
+'use strict';
+const API_BASE = new URLSearchParams(location.search).get('api') || '/api/ai/v1';
+const messagesEl = document.getElementById('messages');
+const statusEl = document.getElementById('status');
+const inputEl = document.getElementById('input');
+const sendEl = document.getElementById('send');
+let conversationId = localStorage.getItem('kbz_test_conv') || null;
+let conversationState = null;
+let busy = false;
+
+function uid() { return 'req-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8); }
+
+function addMsg(text, who, extras) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + who;
+  div.textContent = text;
+  if (extras && extras.length) {
+    for (const node of extras) div.appendChild(node);
+  }
+  messagesEl.appendChild(div);
+  div.scrollIntoView({ behavior: 'smooth', block: 'end' });
+}
+
+function chip(text, cls) {
+  const s = document.createElement('span');
+  s.className = 'chip' + (cls ? ' ' + cls : '');
+  s.textContent = text;
+  return s;
+}
+
+function renderResponse(resp) {
+  const extras = [];
+  if (resp.recommendations && resp.recommendations.length) {
+    const recs = document.createElement('div');
+    recs.className = 'recs';
+    for (const r of resp.recommendations) {
+      const card = document.createElement('div');
+      card.className = 'rec';
+      const head = document.createElement('div');
+      head.className = 'rec-head';
+      const name = document.createElement('span');
+      name.className = 'name';
+      name.textContent = r.name;
+      const tag = document.createElement('span');
+      tag.className = 'tag ' + (r.brand_owner === 'KONTURBIZ' ? 'own' : 'skb');
+      tag.textContent = r.brand_owner === 'KONTURBIZ' ? 'Услуга KONTURBIZ' : 'Продукт СКБ Контур';
+      head.appendChild(name); head.appendChild(tag);
+      if (!r.commercial_available) head.appendChild(chip('цены: уточняются', 'needs'));
+      const why = document.createElement('div');
+      why.className = 'why';
+      why.textContent = r.rationale;
+      card.appendChild(head); card.appendChild(why);
+      const srcs = document.createElement('div');
+      srcs.className = 'src';
+      const s = (r.knowledge_refs && r.knowledge_refs[0]) || null;
+      srcs.textContent = s ? ('источник: ' + s.url_or_path + ' · проверен ' + s.checked_at + ' · статус ' + s.knowledge_status) : '';
+      card.appendChild(srcs);
+      recs.appendChild(card);
+    }
+    extras.push(recs);
+  }
+  if (resp.lead_form) {
+    const form = document.createElement('div');
+    form.className = 'leadform';
+    form.innerHTML = '<h4>Передать запрос специалисту</h4>' +
+      '<input id="lf-name" placeholder="Имя">' +
+      '<input id="lf-contact" placeholder="Телефон, e-mail или мессенджер">' +
+      '<textarea id="lf-comment" rows="2" placeholder="Суть обращения"></textarea>' +
+      '<div class="note">' + resp.lead_form.privacy_note.replace(/</g, '&lt;') + '</div>' +
+      '<button style="border:none;background:var(--accent);color:#fff;font-weight:700;border-radius:8px;padding:10px 18px;cursor:pointer" onclick="alert(\'Тестовая версия: отправка заявки отключена. Данные никуда не передаются.\')">Отправить (демо)</button>';
+    extras.push(form);
+  }
+  addMsg(resp.message, 'bot', extras);
+}
+
+async function send() {
+  if (busy) return;
+  const text = inputEl.value.trim();
+  if (!text) return;
+  busy = true; sendEl.disabled = true;
+  inputEl.value = '';
+  statusEl.className = 'status'; statusEl.textContent = 'Консультант думает…';
+  addMsg(text, 'user');
+  try {
+    const resp = await fetch(API_BASE + '/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        request_id: uid(),
+        conversation_id: conversationId,
+        tenant_id: 'konturbiz-test',
+        channel: 'web',
+        user_message: text,
+        conversation_state: conversationState,
+        page_context: { url: location.href, title: 'test-chat' },
+        company_context: null,
+        consent_state: { c4_callback: document.getElementById('consent-callback').checked },
+        locale: 'ru'
+      })
+    });
+    const data = await resp.json();
+    statusEl.textContent = '';
+    if (data.ok) {
+      conversationId = data.conversation_id;
+      localStorage.setItem('kbz_test_conv', conversationId);
+      conversationState = data.state_patch;
+      renderResponse(data);
+    } else {
+      statusEl.className = 'status error';
+      statusEl.textContent = 'Ошибка (' + (data.error_code || resp.status) + '): ' + data.message;
+      addMsg('Не удалось получить ответ. ' + data.message, 'bot');
+    }
+  } catch (e) {
+    statusEl.className = 'status error';
+    statusEl.textContent = 'Сеть недоступна: ' + e.message;
+  } finally {
+    busy = false; sendEl.disabled = false;
+    inputEl.focus();
+  }
+}
+
+function switchTab(tab) {
+  document.getElementById('pane-chat').style.display = tab === 'chat' ? 'flex' : 'none';
+  document.getElementById('pane-smart').style.display = tab === 'smart' ? 'block' : 'none';
+  document.getElementById('tab-chat').classList.toggle('active', tab === 'chat');
+  document.getElementById('tab-smart').classList.toggle('active', tab === 'smart');
+}
+
+inputEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
+
+// Приветственное сообщение
+addMsg('Здравствуйте! Это тестовая версия AI-консультанта KONTURBIZ. Я консультирую по собственным услугам KONTURBIZ (сайты, брендинг, CRM, автоматизация, диагностика) и партнёрским продуктам СКБ Контур (Эльба, Диадок, Фокус и другим). Какая задача у вас стоит?', 'bot');
+</script>
+</body>
+</html>
