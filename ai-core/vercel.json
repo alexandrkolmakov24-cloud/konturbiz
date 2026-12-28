@@ -8,15 +8,21 @@
     "api/health.ts": {
       "runtime": "@vercel/node@5",
       "includeFiles": "knowledge/**/*.json"
+    },
+    "api/smart-match.ts": {
+      "runtime": "@vercel/node@5",
+      "includeFiles": "knowledge/**/*.json"
     }
   },
   "rewrites": [
     { "source": "/api/ai/v1/chat", "destination": "/api/chat" },
-    { "source": "/api/ai/v1/health", "destination": "/api/health" }
+    { "source": "/api/ai/v1/health", "destination": "/api/health" },
+    { "source": "/api/ai/v1/smart-match", "destination": "/api/smart-match" },
+    { "source": "/api/ai/v1/smart-match/fixtures", "destination": "/api/smart-match" }
   ],
   "headers": [
     {
-      "source": "/(.*)",
+      "source": "//(.*)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
         { "key": "X-Content-Type-Options", "value": "nosniff" },

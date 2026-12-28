@@ -16,6 +16,7 @@ import { MockProvider } from './Providers/MockProvider.js';
 import { OpenAICompatProvider } from './Providers/OpenAICompatProvider.js';
 import type { LLMProvider } from './Providers/types.js';
 import type { AppContext } from './Adapters/HttpAdapter.js';
+import { SmartMatchService } from './SmartMatch/SmartMatchService.js';
 
 // Seed-каталоги в комплекте с модулем (knowledge/ переносится вместе с ai-core).
 import servicesSeed from '../knowledge/products/services.seed.json' with { type: 'json' };
@@ -72,5 +73,6 @@ export function createApp(env: Record<string, string | undefined> = process.env)
     leadGuard: new LeadConsentGuard(),
     injectionGuard: new PromptInjectionGuard(),
   });
-  return { orchestrator, config, provider, providerName: provider.name };
+  const smartMatch = new SmartMatchService(catalog.all());
+  return { orchestrator, config, provider, providerName: provider.name, smartMatch };
 }
