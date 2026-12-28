@@ -7,11 +7,13 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { ChatRequest, ChatResponse } from '../Contracts/index.js';
 import { Orchestrator } from '../Core/Orchestrator.js';
 import type { CoreConfig } from '../Core/Config.js';
+import type { SmartMatchService, SmartMatchRequest } from '../SmartMatch/SmartMatchService.js';
 
 export interface AppContext {
   orchestrator: Orchestrator;
   config: CoreConfig;
   providerName: string;
+  smartMatch?: SmartMatchService;
 }
 
 interface RateBucket {
@@ -143,6 +145,88 @@ export async function handleNodeRequest(
       provider: ctx.providerName,
       test_environment: true,
     });
+    return;
+  }
+
+  // --- Smart Match (POST): анализ компании по ИНН (ТЗ §7) ---
+  if (url === '/api/ai/v1/smart-match' && req.method === 'POST') {
+    if (config.allowedOrigins.length > 0 && !originAllowed) {
+      sendJson(res, 403, { ok: false, error_code: 'E_ORIGIN', message: 'Origin not allowed' });
+      return;
+    }
+    if (config.endpointKey) {
+      const provided = req.headers['x-api-key'];
+      if (provided !== config.endpointKey) {
+        sendJson(res, 401, { ok: false, error_code: 'E_UNAUTHORIZED', message: 'Invalid or missing X-Api-Key' });
+        return;
+      }
+    }
+    const rate = limiter.check(clientIp(req) + ':sm');
+    if (!rate.allowed) {
+      sendJson(res, 429, {
+        ok: false,
+        error_code: 'E_RATE_LIMIT',
+        message: 'Too many requests. Please slow down.',
+        retry_after_ms: rate.resetAt - Date.now(),
+      });
+      return;
+    }
+
+    let rawSm: string;
+    try {
+      rawSm = await readBody(req, config.maxBodyBytes);
+    } catch (err) {
+      if (err instanceof Error && (err as Error & { code?: string }).code === 'E_PAYLOAD_TOO_LARGE') {
+        sendJson(res, 413, { ok: false, error_code: 'E_PAYLOAD_TOO_LARGE', message: 'Request body too large' });
+        return;
+      }
+      sendJson(res, 400, { ok: false, error_code: 'E_BAD_JSON', message: 'Failed to read request body' });
+      return;
+    }
+
+    let parsedSm: { request_id?: unknown; inn?: unknown; consent_state?: unknown };
+    try {
+      parsedSm = JSON.parse(rawSm);
+    } catch {
+      sendJson(res, 400, { ok: false, error_code: 'E_BAD_JSON', message: 'Invalid JSON' }, corsHeaders);
+      return;
+    }
+    if (
+      typeof parsedSm.request_id !== 'string' ||
+      parsedSm.request_id.length === 0 ||
+      parsedSm.request_id.length > 128 ||
+      typeof parsedSm.inn !== 'string' ||
+      parsedSm.inn.trim().length === 0 ||
+      parsedSm.inn.length > 32
+    ) {
+      sendJson(res, 400, { ok: false, error_code: 'E_VALIDATION', message: 'request_id (string) and inn (string) are required' }, corsHeaders);
+      return;
+    }
+
+    if (!ctx.smartMatch) {
+      sendJson(res, 501, { ok: false, error_code: 'E_NOT_IMPLEMENTED', message: 'Smart Match is not configured in this deployment' }, corsHeaders);
+      return;
+    }
+
+    const smRequest: SmartMatchRequest = {
+      request_id: parsedSm.request_id,
+      inn: parsedSm.inn,
+      consent_state: (parsedSm.consent_state as SmartMatchRequest['consent_state']) ?? null,
+    };
+    const smResponse = await ctx.smartMatch.analyze(smRequest);
+    // Валидационные ошибки ИНН — 200 с ok:false (контролируемый ответ),
+    // чтобы клиент мог показать причину без отдельной ветки.
+    sendJson(res, 200, smResponse, corsHeaders);
+    return;
+  }
+
+  // --- Smart Match: список тестовых ИНН (GET, для UI-подсказки) ---
+  if (url === '/api/ai/v1/smart-match/fixtures' && req.method === 'GET') {
+    if (!ctx.smartMatch) {
+      sendJson(res, 501, { ok: false, error_code: 'E_NOT_IMPLEMENTED', message: 'Smart Match is not configured' }, corsHeaders);
+      return;
+    }
+    sendJson(res, 200, { ok: true, fixtures: ctx.smartMatch.testInns() }, corsHeaders);
     return;
   }
 
